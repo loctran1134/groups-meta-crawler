@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Groups</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-content">
+      <div class="topbar-left">
+        <h1 class="brand"><span class="brand-mark" aria-hidden="true"></span>Groups</h1>
+        <nav class="view-nav" aria-label="Mục làm việc">
+          <button type="button" class="view-button" id="feed-button" aria-controls="feed-view" aria-pressed="true">Bảng tin</button>
+          <button type="button" class="view-button" id="sales-button" aria-controls="sales-view" aria-pressed="false">Đơn hàng</button>
+          <button type="button" class="view-button" id="knowledge-button" aria-controls="knowledge-view" aria-pressed="false">Tri thức</button>
+        </nav>
+      </div>
+      <div class="scan-actions">
+        <button type="button" id="sources-button" class="secondary" aria-controls="scan-form" aria-expanded="false">Nguồn</button>
+        <button class="primary" id="scan-button" type="submit" form="scan-form"><span>Quét 24h</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="feed-view">
+    <form id="scan-form" class="scan-form" hidden>
+      <label for="groups">Link nhóm</label>
+      <textarea id="groups" rows="2" placeholder="facebook.com/groups/…" required aria-describedby="groups-hint" spellcheck="false"></textarea>
+      <div class="scan-footer">
+        <p class="hint" id="groups-hint">Mỗi dòng một link · tối đa 10 nhóm</p>
+        <button type="button" id="session-button" class="secondary" aria-controls="session" aria-expanded="false">Phiên Facebook</button>
+      </div>
+      <div id="session" hidden>
+        <div class="session-fields">
+          <div>
+            <label for="cookie">Cookie hoặc cURL</label>
+            <input id="cookie" type="password" autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label for="token">fb_dtsg</label>
+            <input id="token" type="password" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <p class="hint">Dán cookie hoặc dùng Copy as cURL trong Chrome. Phiên chỉ dùng trong bộ nhớ.</p>
+      </div>
+    </form>
+    <p id="form-error" class="error" role="alert" hidden></p>
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-header">
+        <div class="results-title">
+          <div class="feed-heading">
+            <h2 id="results-title">Bài mới</h2>
+            <span class="feed-period">24 giờ</span>
+          </div>
+          <div class="feed-summary">
+            <span id="counts" role="status">0 bài · 0 bình luận</span>
+            <details id="scan-status" class="scan-status" hidden>
+              <summary id="scan-summary">Trạng thái nguồn</summary>
+              <ul id="warnings" class="warnings"></ul>
+            </details>
+          </div>
+        </div>
+        <div class="search-control">
+          <input id="post-search" type="search" placeholder="Tìm bài, bình luận…" aria-label="Tìm bài hoặc bình luận" aria-keyshortcuts="Control+K" autocomplete="off" spellcheck="false" disabled>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </div>
+      </div>
+      <div class="results-tools">
+        <div id="group-list" class="group-list" role="group" aria-label="Lọc theo nhóm"></div>
+        <select id="group-filter" aria-label="Lọc theo nhóm" disabled>
+          <option value="">Tất cả nhóm</option>
+        </select>
+        <div class="feed-scope" role="group" aria-label="Phạm vi bài viết">
+          <button type="button" id="all-filter" class="view-button" aria-pressed="true">Tất cả</button>
+          <button type="button" id="unread-filter" class="view-button" aria-pressed="false">Chưa xem <span id="unread-total" class="scope-count" hidden></span></button>
+        </div>
+      </div>
+      <div id="progress" class="progress" role="status" hidden></div>
+      <div id="empty" class="empty feed-empty">
+        <span class="empty-glyph" aria-hidden="true"></span>
+        <p id="empty-message">Chưa quét nhóm nào.</p>
+      </div>
+      <div id="posts" aria-label="Bài viết" hidden></div>
+      <p id="filter-empty" class="filter-empty" hidden></p>
+    </section>
+    </div>
+    <section id="sales-view" aria-labelledby="sales-title" hidden>
+      <div class="sales-heading">
+        <h2 id="sales-title">Đơn hàng</h2>
+        <span id="sales-count" class="sales-count" role="status"></span>
+      </div>
+      <div class="sales-tabs" role="group" aria-label="Mục đơn hàng">
+        <button type="button" id="watch-tab" class="view-button" aria-controls="watch-view" aria-pressed="true">Theo dõi</button>
+        <button type="button" id="approval-tab" class="view-button" aria-controls="approval-view" aria-pressed="false">Xét duyệt</button>
+      </div>
+      <div id="watch-view">
+        <p id="sales-empty" class="empty">Chưa có mục theo dõi. Bạn có thể đánh dấu bài hoặc bình luận từ Bảng tin.</p>
+        <div id="sales-workspace" class="sales-workspace" hidden>
+          <div id="sales-list" class="sales-list" aria-label="Danh sách theo dõi"></div>
+          <section id="sales-detail" class="sales-detail" aria-label="Chi tiết mục theo dõi"></section>
+        </div>
+      </div>
+      <div id="approval-view" hidden>
+        <p class="empty">Chưa có nháp liên quan đến đơn hàng cần duyệt.</p>
+      </div>
+    </section>
+    <section id="knowledge-view" aria-labelledby="knowledge-title" hidden>
+      <div class="sales-heading">
+        <h2 id="knowledge-title">Tri thức</h2>
+        <button type="button" id="knowledge-add" class="primary">Thêm tài liệu</button>
+        <input type="file" id="knowledge-file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" hidden>
+      </div>
+      <p id="knowledge-status" class="hint" role="status" hidden></p>
+      <div class="knowledge-workspace">
+        <div class="knowledge-panel">
+          <h3>Tài liệu</h3>
+          <ul id="knowledge-list"></ul>
+          <p id="knowledge-empty" class="hint">Thêm tệp TXT, Markdown hoặc CSV.</p>
+        </div>
+        <div class="knowledge-panel">
+          <h3>Thử truy hồi</h3>
+          <form id="knowledge-search" class="knowledge-search">
+            <input id="knowledge-query" type="search" aria-label="Câu hỏi hoặc từ khóa" placeholder="Nhập câu hỏi hoặc từ khóa…" required maxlength="500">
+            <button type="submit" class="secondary">Tìm</button>
+          </form>
+          <ol id="knowledge-hits" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+    <p id="tracking-feedback" class="error tracking-feedback" role="status" hidden></p>
+  </main>
+  <dialog id="post-drawer" class="post-drawer" aria-labelledby="detail-title">
+    <header id="detail-header" class="drawer-header">
+      <div class="drawer-heading">
+        <h2 id="detail-title"></h2>
+        <button type="button" class="drawer-close secondary" aria-label="Đóng chi tiết" autofocus>×</button>
+      </div>
+      <div class="drawer-tools">
+        <div id="detail-navigation" class="detail-navigation" role="group" aria-label="Chuyển bài" hidden>
+          <button type="button" id="detail-prev" class="drawer-control" aria-label="Bài trước" title="Bài trước">‹</button>
+          <span id="detail-position" role="status"></span>
+          <button type="button" id="detail-next" class="drawer-control" aria-label="Bài sau" title="Bài sau">›</button>
+        </div>
+        <button type="button" id="detail-jump" class="drawer-jump secondary" hidden>Bình luận</button>
+      </div>
+    </header>
+    <div id="detail-content" class="drawer-content" tabindex="0"></div>
+    <footer>
+      <p id="drawer-feedback" class="error tracking-feedback" role="status" hidden></p>
+      <section id="reply-composer" class="reply-composer" aria-labelledby="reply-target" hidden>
+        <div class="reply-toolbar">
+          <h3 id="reply-target"></h3>
+          <button type="button" id="reply-collapse" class="secondary">Thu gọn</button>
+        </div>
+        <textarea id="reply-text" aria-label="Nội dung phản hồi" placeholder="Viết phản hồi…" rows="2" maxlength="4000"></textarea>
+        <div class="reply-toolbar">
+          <button type="button" id="reply-ai" class="secondary" title="Gửi ngữ cảnh liên quan tới AI đã kết nối để soạn nháp">AI soạn</button>
+          <div class="reply-delivery">
+            <button type="button" id="reply-connect" class="secondary">Kết nối Facebook</button>
+            <button type="button" id="reply-send" class="primary" disabled>Gửi</button>
+          </div>
+        </div>
+        <p id="reply-status" class="hint" role="status" hidden></p>
+      </section>
+    </footer>
+  </dialog>
+</body>
+</html>
